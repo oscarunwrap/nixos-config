@@ -35,10 +35,6 @@
   # Set your time zone.
   time.timeZone = "America/Chicago";
 
-  # Temporary workaround for nixpkgs issue #573049.
-  security.wrappers.Hyprland.source =
-    lib.mkForce "${config.programs.hyprland.package}/bin/.Hyprland-wrapped";
-
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
@@ -107,10 +103,11 @@
 
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
-  # environment.systemPackages = with pkgs; [
+  environment.systemPackages = with pkgs; [
   #   vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
   #   wget
-  # ];
+    brave
+  ];
 
   # programs.nixarchy.allowUnfree = true;
 

@@ -5,13 +5,15 @@
     nixpkgs.url = 
       "github:NixOS/nixpkgs/nixos-unstable";
 
+    codex-nixpkgs.url = "github:NixOS/nixpkgs/f4a03c008967841f2a0b3cb7c436fc6fc31671f6";
+
     nixarchy = {
       url = "github:olafkfreund/nixarchy/release";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { nixpkgs, nixarchy, ...}: {
+  outputs = { nixpkgs, nixarchy, codex-nixpkgs, ...}: {
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
 
@@ -26,6 +28,17 @@
 	  environment.systemPackages = [
 	    nixarchy.inputs.hyprland.inputs.hyprland-guiutils.packages.x86_64-linux.default
 	  ];
+
+          nixpkgs.overlays = [
+            (final: prev: {
+              codex = codex-nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system}.codex.overrideAttrs (old: {
+                # Upstream fix: NixOS/nixpkgs#584667.
+                buildInputs = old.buildInputs ++ (with codex-nixpkgs.legacyPackages.${prev.stdenv.hostPlatform.system}; [
+                  aws-lc oniguruma sqlite zstd
+                ]);
+              });
+            })
+          ];
 
           programs.nixarchy = {
             enable = true;
